@@ -297,7 +297,8 @@
     try {
       await fetch(SCRIPT_URL, {
         method: "POST",
-        redirect: "follow",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ action: "add", record: newRec })
       });
       records.push(newRec);
@@ -306,7 +307,7 @@
       renderDaily();
       renderRecap();
     } catch (err) {
-      alert("Gagal menyimpan. Pastikan Apps Script sudah diatur ke 'Anyone' (Siapa saja).");
+      alert("Gagal menyimpan. Periksa koneksi internet Anda.");
       setStatus("Gagal menyimpan", "error");
     } finally {
       btn.disabled = false;
@@ -320,7 +321,8 @@
     try {
       await fetch(SCRIPT_URL, {
         method: "POST",
-        redirect: "follow",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ action: "delete", id })
       });
       records = records.filter(r => r.id !== id);
