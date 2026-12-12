@@ -1,975 +1,326 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Absensi Kelas XI TSM 5 - SMK Al Huda Bumiayu (Semester 2)</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            font-size: 14.5px;
-            background-color: #F8FAFC;
-            color: #0F172A;
-        }
-        select {
-            appearance: auto;
-        }
-        .fade-in {
-            animation: fadeIn 0.18s ease-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(3px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Absensi XI TSM 5 - SMK Al Huda Bumiayu</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --sakit-bg: #fef3c7; --sakit-text: #b45309;
+      --izin-bg: #dbeafe; --izin-text: #1d4ed8;
+      --alfa-bg: #fee2e2; --alfa-text: #b91c1c;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-size: 15px; }
+    .container { max-width: 760px; margin: 0 auto; padding: 16px; }
+    
+    header {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    header h1 { margin: 0; font-size: 18px; color: #0f172a; }
+    header p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .sync-badge {
+      font-size: 12px; padding: 4px 10px; border-radius: 99px;
+      background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-weight: 500;
+    }
+    .sync-badge.loading { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+    .sync-badge.error { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      flex: 1; padding: 10px; border: 1px solid var(--border); background: var(--card);
+      border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--muted);
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px; margin-bottom: 14px;
+    }
+    .card-title { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
+
+    .date-nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .date-nav input[type="date"] {
+      flex: 1; min-width: 150px; height: 40px; padding: 0 10px;
+      border: 1px solid var(--border); border-radius: 8px; font-size: 14px;
+    }
+    .btn {
+      height: 40px; padding: 0 14px; border: 1px solid var(--border);
+      background: #fff; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); width: 100%; font-weight: 600; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-wa { background: #16a34a; color: #fff; border-color: #16a34a; width: 100%; font-weight: 600; margin-top: 10px; }
+    .btn-wa:hover { background: #15803d; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    @media (max-width: 540px) { .form-grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 4px; color: #334155; }
+    select, input[type="text"] {
+      width: 100%; height: 40px; padding: 0 10px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 14px; background: #fff;
+    }
+
+    .summary-bar {
+      display: flex; justify-content: space-between; font-size: 13px;
+      background: #f1f5f9; padding: 8px 12px; border-radius: 8px; margin-bottom: 12px;
+    }
+    .absent-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px;
+    }
+    .absent-item:last-child { border-bottom: none; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 6px;
+      font-size: 12px; font-weight: 600; margin-right: 6px;
+    }
+    .badge-Sakit { background: var(--sakit-bg); color: var(--sakit-text); }
+    .badge-Izin { background: var(--izin-bg); color: var(--izin-text); }
+    .badge-Alfa { background: var(--alfa-bg); color: var(--alfa-text); }
+    .btn-del {
+      padding: 5px 10px; font-size: 12px; border: 1px solid #fecaca;
+      background: #fef2f2; color: #b91c1c; border-radius: 6px; cursor: pointer;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; font-weight: 600; }
+    .num { text-align: center; width: 45px; }
+    .hidden { display: none; }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Absensi Kelas XI TSM 5</h1>
+      <p>SMK Al Huda Bumiayu • Semester 2</p>
+    </div>
+    <div id="syncStatus" class="sync-badge loading">Menghubungkan...</div>
+  </header>
 
-    <!-- Toast Notifikasi Ringkas -->
-    <div id="toast-box" class="fixed bottom-4 right-4 z-50 hidden max-w-xs sm:max-w-sm bg-slate-800 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg fade-in">
-        <span id="toast-message"></span>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('harian', this)">Input Harian</button>
+    <button class="tab-btn" onclick="switchTab('rekap', this)">Rekap Semester 2</button>
+  </div>
+
+  <!-- TAB HARIAN -->
+  <div id="tab-harian">
+    <div class="card">
+      <div class="date-nav">
+        <button class="btn" onclick="changeDate(-1)">&lt; Kemarin</button>
+        <input type="date" id="datePicker" onchange="renderDaily()" />
+        <button class="btn" onclick="setToday()">Hari Ini</button>
+        <button class="btn" onclick="loadFromSheet()" title="Segarkan Data">↻ Refresh</button>
+      </div>
     </div>
 
-    <!-- Header Putih Bersih & Terang -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-        <div class="max-w-3xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center font-bold text-sm shrink-0">
-                    TSM
-                </div>
-                <div>
-                    <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
-                        Absensi Kelas XI TSM 5
-                    </h1>
-                    <p class="text-xs text-slate-500">
-                        SMK Al Huda Bumiayu • Semester 2
-                    </p>
-                </div>
-            </div>
-
-            <!-- Tab Navigasi Terang & Ringkas -->
-            <nav class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/80 self-start sm:self-auto">
-                <button type="button" onclick="switchTab('input')" id="tab-btn-input"
-                    class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-blue-600 shadow-xs">
-                    Input Harian
-                </button>
-                <button type="button" onclick="switchTab('rekap')" id="tab-btn-rekap"
-                    class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
-                    Rekap Semester 2
-                </button>
-            </nav>
+    <div class="card">
+      <h2 class="card-title">Catat Siswa Tidak Berangkat</h2>
+      <div class="form-grid">
+        <div>
+          <label for="studentSelect">Pilih Nama Siswa (Absen 01–36)</label>
+          <select id="studentSelect"></select>
         </div>
-    </header>
-
-    <!-- Konten Utama -->
-    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 space-y-4">
-
-        <!-- ============================================================ -->
-        <!-- TAB 1: INPUT HARIAN                                          -->
-        <!-- ============================================================ -->
-        <section id="view-input" class="fade-in space-y-4">
-
-            <!-- Bar Tanggal Ringkas -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <span class="text-xs font-medium text-slate-500 block">Tanggal Absensi</span>
-                        <span id="indo-date-display" class="text-sm sm:text-base font-bold text-slate-900"></span>
-                    </div>
-
-                    <div class="flex items-center gap-1.5">
-                        <button type="button" onclick="shiftDate(-1)" title="Hari Sebelumnya"
-                            class="h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-sm transition-colors">
-                            &lt;
-                        </button>
-
-                        <input type="date" id="input-date" onchange="onDateChanged()"
-                            class="h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-
-                        <button type="button" onclick="shiftDate(1)" title="Hari Berikutnya"
-                            class="h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-sm transition-colors">
-                            &gt;
-                        </button>
-
-                        <button type="button" onclick="setToday()"
-                            class="h-10 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs sm:text-sm font-semibold transition-colors">
-                            Hari Ini
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Kartu Form Input Dropdown -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 sm:p-5">
-                <h2 class="text-sm font-bold text-slate-800 mb-3">
-                    Catat Siswa Tidak Berangkat
-                </h2>
-
-                <form id="absent-form" onsubmit="handleSaveAbsent(event)" class="space-y-3">
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                        <!-- Dropdown Nama Siswa -->
-                        <div class="sm:col-span-7">
-                            <label for="select-student" class="block text-xs font-medium text-slate-500 mb-1">
-                                Nama Siswa (Absen 01 – 36)
-                            </label>
-                            <select id="select-student" required
-                                class="w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-                                <option value="">-- Pilih Nama Siswa --</option>
-                            </select>
-                        </div>
-
-                        <!-- Dropdown Keterangan -->
-                        <div class="sm:col-span-5">
-                            <label for="select-status" class="block text-xs font-medium text-slate-500 mb-1">
-                                Keterangan
-                            </label>
-                            <select id="select-status" required
-                                class="w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-                                <option value="Sakit">Sakit (S)</option>
-                                <option value="Izin">Izin (I)</option>
-                                <option value="Alfa">Alfa (A)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-                        <!-- Catatan Opsional -->
-                        <div class="sm:col-span-9">
-                            <label for="input-note" class="block text-xs font-medium text-slate-500 mb-1">
-                                Catatan <span class="text-slate-400 font-normal">(Opsional)</span>
-                            </label>
-                            <input type="text" id="input-note"
-                                placeholder="Catatan, misal: Surat dokter / Izin keluarga"
-                                class="w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-                        </div>
-
-                        <!-- Tombol Simpan -->
-                        <div class="sm:col-span-3">
-                            <button type="submit"
-                                class="w-full h-10 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-sm font-semibold shadow-2xs transition-all">
-                                Simpan
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-
-            <!-- Kartu Daftar Siswa Tidak Berangkat pada Tanggal Terpilih -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 sm:p-5 space-y-3.5">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
-                    <div>
-                        <h3 class="text-sm font-bold text-slate-800">Daftar Tidak Berangkat</h3>
-                        <p id="list-subtitle-date" class="text-xs text-slate-500 mt-0.5"></p>
-                    </div>
-
-                    <!-- Pill Ringkasan Pastel -->
-                    <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-                        <span id="pill-hadir" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            Hadir: 36/36
-                        </span>
-                        <span id="pill-sakit" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">
-                            Sakit: 0
-                        </span>
-                        <span id="pill-izin" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">
-                            Izin: 0
-                        </span>
-                        <span id="pill-alfa" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">
-                            Alfa: 0
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Area Tabel / Kosong -->
-                <div id="today-list-area"></div>
-
-                <!-- Footer Kartu: Salin Laporan WA -->
-                <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <span class="text-xs text-slate-500">
-                        Data tersimpan otomatis di browser perangkat ini.
-                    </span>
-                    <button type="button" onclick="copyReportWhatsApp()"
-                        class="h-10 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition-colors inline-flex items-center justify-center gap-1.5">
-                        Salin Laporan WA
-                    </button>
-                </div>
-            </div>
-
-        </section>
-
-        <!-- ============================================================ -->
-        <!-- TAB 2: REKAP SEMESTER 2                                      -->
-        <!-- ============================================================ -->
-        <section id="view-rekap" class="hidden fade-in space-y-4">
-
-            <!-- Strip Ringkasan Semester 2 -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div class="bg-white rounded-2xl border border-slate-200 p-3.5">
-                    <span class="text-xs font-medium text-slate-500 block">Hari Tercatat</span>
-                    <span id="stat-days" class="text-lg font-bold text-slate-900 mt-0.5 block">0</span>
-                </div>
-                <div class="bg-white rounded-2xl border border-slate-200 p-3.5">
-                    <span class="text-xs font-medium text-amber-700 block">Total Sakit</span>
-                    <span id="stat-sakit" class="text-lg font-bold text-amber-700 mt-0.5 block">0</span>
-                </div>
-                <div class="bg-white rounded-2xl border border-slate-200 p-3.5">
-                    <span class="text-xs font-medium text-sky-700 block">Total Izin</span>
-                    <span id="stat-izin" class="text-lg font-bold text-sky-700 mt-0.5 block">0</span>
-                </div>
-                <div class="bg-white rounded-2xl border border-slate-200 p-3.5">
-                    <span class="text-xs font-medium text-rose-700 block">Total Alfa</span>
-                    <span id="stat-alfa" class="text-lg font-bold text-rose-700 mt-0.5 block">0</span>
-                </div>
-            </div>
-
-            <!-- Kartu Tabel Rekap 36 Siswa -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 sm:p-5 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-sm sm:text-base font-bold text-slate-900">
-                            Rekap Ketidakhadiran Semester 2
-                        </h2>
-                        <p class="text-xs text-slate-500">
-                            Kelas XI TSM 5 • SMK Al Huda Bumiayu (36 Siswa)
-                        </p>
-                    </div>
-
-                    <button type="button" onclick="downloadExcelCSV()"
-                        class="h-10 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition-colors">
-                        Download Excel (.CSV)
-                    </button>
-                </div>
-
-                <!-- Filter Pencarian & Bulan -->
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                    <div class="sm:col-span-7">
-                        <input type="text" id="rekap-search" oninput="renderRecapTable()"
-                            placeholder="Cari nama siswa atau nomor absen..."
-                            class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500">
-                    </div>
-                    <div class="sm:col-span-5">
-                        <select id="rekap-month-filter" onchange="renderRecapTable()"
-                            class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm text-slate-800 focus:outline-none focus:border-blue-500">
-                            <option value="ALL">Semua Bulan (Semester 2)</option>
-                            <option value="01">Januari</option>
-                            <option value="02">Februari</option>
-                            <option value="03">Maret</option>
-                            <option value="04">April</option>
-                            <option value="05">Mei</option>
-                            <option value="06">Juni</option>
-                            <option value="OTHER">Juli – Desember</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Tabel Rekap Bersih -->
-                <div class="overflow-x-auto rounded-xl border border-slate-200">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
-                                <th class="py-2.5 px-3 text-center w-14">No</th>
-                                <th class="py-2.5 px-3">Nama Siswa</th>
-                                <th class="py-2.5 px-2.5 text-center text-amber-700">Sakit</th>
-                                <th class="py-2.5 px-2.5 text-center text-sky-700">Izin</th>
-                                <th class="py-2.5 px-2.5 text-center text-rose-700">Alfa</th>
-                                <th class="py-2.5 px-3 text-center text-slate-800">Total</th>
-                            </tr>
-                        </thead>
-                        <tbody id="rekap-tbody" class="divide-y divide-slate-100 text-sm">
-                            <!-- Diisi oleh JavaScript -->
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- Tombol Cadangkan / Restore / Reset -->
-                <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="saveBackupJSON()"
-                            class="h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-colors">
-                            Backup Data (.JSON)
-                        </button>
-                        <label class="h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold inline-flex items-center cursor-pointer transition-colors">
-                            Restore (.JSON)
-                            <input type="file" id="restore-input" accept=".json" onchange="restoreBackupJSON(event)" class="hidden">
-                        </label>
-                    </div>
-
-                    <button type="button" onclick="confirmResetAll()"
-                        class="h-9 px-3 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-semibold transition-colors">
-                        Reset Data
-                    </button>
-                </div>
-            </div>
-
-        </section>
-
-    </main>
-
-    <!-- Footer Minimalis -->
-    <footer class="max-w-3xl w-full mx-auto px-4 py-4 text-center text-xs text-slate-400">
-        SMK Al Huda Bumiayu • Kelas XI TSM 5 • Semester 2
-    </footer>
-
-    <!-- Modal Konfirmasi Kustom (Pengganti confirm() browser) -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-[1px] p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-5 border border-slate-200 shadow-xl space-y-3 fade-in">
-            <h3 id="modal-title" class="text-base font-bold text-slate-900">Konfirmasi</h3>
-            <p id="modal-text" class="text-sm text-slate-600 leading-relaxed"></p>
-            <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="closeModal()"
-                    class="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">
-                    Batal
-                </button>
-                <button type="button" id="modal-confirm-btn"
-                    class="h-9 px-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">
-                    Ya, Lanjutkan
-                </button>
-            </div>
+        <div>
+          <label for="statusSelect">Keterangan Tidak Hadir</label>
+          <select id="statusSelect">
+            <option value="Sakit">Sakit (S)</option>
+            <option value="Izin">Izin (I)</option>
+            <option value="Alfa">Alfa / Tanpa Keterangan (A)</option>
+          </select>
         </div>
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label for="noteInput">Catatan Tambahan (Opsional)</label>
+        <input type="text" id="noteInput" placeholder="Contoh: Surat dokter, acara keluarga, dll." />
+      </div>
+      <button class="btn btn-primary" id="saveBtn" onclick="addRecord()">+ Simpan ke Daftar Tidak Berangkat</button>
     </div>
 
-    <script>
-        // ============================================================
-        // DATA TETAP 36 SISWA KELAS XI TSM 5 - SMK AL HUDA BUMIAYU
-        // ============================================================
-        const STORAGE_KEY = 'absensi_smk_alhuda_xi_tsm5_sem2';
-        const NAMA_SEKOLAH = 'SMK Al Huda Bumiayu';
-        const NAMA_KELAS = 'XI TSM 5';
-
-        const DAFTAR_SISWA = [
-            { absen: 1, nama: 'Arga Dino Pratama' },
-            { absen: 2, nama: 'Arvan Farikh Permana' },
-            { absen: 3, nama: 'Daniel Desta Suseno' },
-            { absen: 4, nama: 'Fakhry Ahmad Abqory' },
-            { absen: 5, nama: 'Fathul Jinan Romadhoni' },
-            { absen: 6, nama: 'Faza Nur Hadi' },
-            { absen: 7, nama: 'Gilang Syahwalidin' },
-            { absen: 8, nama: 'Hafiz Hamizan' },
-            { absen: 9, nama: 'M. Aditya Firmansyah' },
-            { absen: 10, nama: 'M. Azka Fazaka' },
-            { absen: 11, nama: 'M. Fadli Subastiar' },
-            { absen: 12, nama: 'M. Fahman Al Gaeza' },
-            { absen: 13, nama: 'M. Fatir Ardiansyah' },
-            { absen: 14, nama: 'M. Priya Zulianto' },
-            { absen: 15, nama: 'Mahesya Erzaldin Ramadhan' },
-            { absen: 16, nama: 'Moh. Wildan Muzaqi' },
-            { absen: 17, nama: 'Muhamad Bing Kodz Kafa' },
-            { absen: 18, nama: 'Muhamad Jupi Nur Hakim' },
-            { absen: 19, nama: 'Muhamad Verdyansyah' },
-            { absen: 20, nama: 'Muhammad Abdil Khakim' },
-            { absen: 21, nama: 'Muhammad Ashlah Shobirin' },
-            { absen: 22, nama: 'Muhammad Aznar Abdillah' },
-            { absen: 23, nama: 'Muhammad Bagas Adit Kurniawan' },
-            { absen: 24, nama: 'Muhammad Ilham' },
-            { absen: 25, nama: 'Muhammad Noval Maulana' },
-            { absen: 26, nama: 'Muhammad Rendi Saputra' },
-            { absen: 27, nama: 'Nestu Idi Irawan' },
-            { absen: 28, nama: 'Radit Asko Pratama' },
-            { absen: 29, nama: 'Raka Ibnu Safiq Novandi' },
-            { absen: 30, nama: 'Rendi Kuniawan' },
-            { absen: 31, nama: 'Rizqi Mubarok' },
-            { absen: 32, nama: 'Safikri Faizal Robbani' },
-            { absen: 33, nama: 'Surya Hilal Maulid' },
-            { absen: 34, nama: 'Tito Susetyo Ika Ramadani' },
-            { absen: 35, nama: 'Wahyu Hidayatuloh' },
-            { absen: 36, nama: 'Yusuf Prayoga' }
-        ];
-
-        // Struktur penyimpanan:
-        // { "YYYY-MM-DD": { "1": { status: "Sakit", note: "..." }, ... } }
-        let attendanceRecords = {};
-        let toastTimer = null;
-        let pendingModalAction = null;
-
-        // ============================================================
-        // HELPER TANGGAL & PENYIMPANAN LOKAL
-        // ============================================================
-        function getTodayLocalISO(dateObj = new Date()) {
-            const offset = dateObj.getTimezoneOffset();
-            const local = new Date(dateObj.getTime() - (offset * 60 * 1000));
-            return local.toISOString().split('T')[0];
-        }
-
-        function formatTanggalIndonesia(isoDate) {
-            if (!isoDate) return '-';
-            const [y, m, d] = isoDate.split('-').map(Number);
-            const dt = new Date(y, m - 1, d);
-            return dt.toLocaleDateString('id-ID', {
-                weekday: 'long',
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric'
-            });
-        }
-
-        function loadRecords() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                attendanceRecords = raw ? JSON.parse(raw) : {};
-            } catch (e) {
-                attendanceRecords = {};
-            }
-        }
-
-        function saveRecords() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(attendanceRecords));
-            } catch (e) {
-                showToast('Gagal menyimpan ke memori browser.');
-            }
-        }
-
-        function getSelectedDate() {
-            return document.getElementById('input-date').value || getTodayLocalISO();
-        }
-
-        // ============================================================
-        // TOAST & MODAL
-        // ============================================================
-        function showToast(msg) {
-            const box = document.getElementById('toast-box');
-            document.getElementById('toast-message').textContent = msg;
-            box.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                box.classList.add('hidden');
-            }, 2800);
-        }
-
-        function openModal(title, text, onConfirm) {
-            document.getElementById('modal-title').textContent = title;
-            document.getElementById('modal-text').textContent = text;
-            pendingModalAction = onConfirm;
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeModal() {
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            pendingModalAction = null;
-        }
-
-        document.getElementById('modal-confirm-btn').addEventListener('click', () => {
-            if (typeof pendingModalAction === 'function') {
-                pendingModalAction();
-            }
-            closeModal();
-        });
-
-        // ============================================================
-        // NAVIGASI TAB & TANGGAL
-        // ============================================================
-        function switchTab(tab) {
-            const btnInput = document.getElementById('tab-btn-input');
-            const btnRekap = document.getElementById('tab-btn-rekap');
-            const viewInput = document.getElementById('view-input');
-            const viewRekap = document.getElementById('view-rekap');
-
-            if (tab === 'input') {
-                viewInput.classList.remove('hidden');
-                viewRekap.classList.add('hidden');
-                btnInput.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-blue-600 shadow-xs';
-                btnRekap.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
-                renderInputView();
-            } else {
-                viewInput.classList.add('hidden');
-                viewRekap.classList.remove('hidden');
-                btnRekap.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-blue-600 shadow-xs';
-                btnInput.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
-                renderRecapTable();
-            }
-        }
-
-        function onDateChanged() {
-            renderInputView();
-        }
-
-        function shiftDate(days) {
-            const current = getSelectedDate();
-            const [y, m, d] = current.split('-').map(Number);
-            const dt = new Date(y, m - 1, d);
-            dt.setDate(dt.getDate() + days);
-            document.getElementById('input-date').value = getTodayLocalISO(dt);
-            renderInputView();
-        }
-
-        function setToday() {
-            document.getElementById('input-date').value = getTodayLocalISO();
-            renderInputView();
-        }
-
-        // ============================================================
-        // POPULASI DROPDOWN & SIMPAN DATA
-        // ============================================================
-        function populateStudentDropdown() {
-            const dateStr = getSelectedDate();
-            const dayData = attendanceRecords[dateStr] || {};
-            const selectEl = document.getElementById('select-student');
-            const currentVal = selectEl.value;
-
-            selectEl.innerHTML = '<option value="">-- Pilih Nama Siswa --</option>';
-
-            DAFTAR_SISWA.forEach(s => {
-                const key = String(s.absen);
-                const existing = dayData[key];
-                const opt = document.createElement('option');
-                opt.value = key;
-                const noStr = key.padStart(2, '0');
-
-                if (existing) {
-                    opt.textContent = `${noStr}. ${s.nama} — [Sudah: ${existing.status}]`;
-                    opt.disabled = true;
-                } else {
-                    opt.textContent = `${noStr}. ${s.nama}`;
-                }
-                selectEl.appendChild(opt);
-            });
-
-            if (currentVal && !dayData[currentVal]) {
-                selectEl.value = currentVal;
-            }
-        }
-
-        function handleSaveAbsent(event) {
-            event.preventDefault();
-
-            const dateStr = getSelectedDate();
-            const absenVal = document.getElementById('select-student').value;
-            const statusVal = document.getElementById('select-status').value;
-            const noteVal = document.getElementById('input-note').value.trim();
-
-            if (!absenVal) {
-                showToast('Pilih nama siswa terlebih dahulu.');
-                document.getElementById('select-student').focus();
-                return;
-            }
-
-            const siswa = DAFTAR_SISWA.find(s => String(s.absen) === String(absenVal));
-            if (!siswa) return;
-
-            if (!attendanceRecords[dateStr]) {
-                attendanceRecords[dateStr] = {};
-            }
-
-            attendanceRecords[dateStr][String(absenVal)] = {
-                status: statusVal,
-                note: noteVal
-            };
-
-            saveRecords();
-            document.getElementById('select-student').value = '';
-            document.getElementById('input-note').value = '';
-            renderInputView();
-
-            showToast(`${siswa.nama} (${statusVal}) tersimpan.`);
-        }
-
-        function removeAbsent(absenNum) {
-            const dateStr = getSelectedDate();
-            const siswa = DAFTAR_SISWA.find(s => s.absen === absenNum);
-            const nama = siswa ? siswa.nama : `Absen ${absenNum}`;
-
-            openModal(
-                'Hapus Catatan?',
-                `Hapus "${nama}" dari daftar tidak berangkat tanggal ini?`,
-                () => {
-                    if (attendanceRecords[dateStr]) {
-                        delete attendanceRecords[dateStr][String(absenNum)];
-                        if (Object.keys(attendanceRecords[dateStr]).length === 0) {
-                            delete attendanceRecords[dateStr];
-                        }
-                        saveRecords();
-                        renderInputView();
-                        showToast(`${nama} dihapus dari daftar.`);
-                    }
-                }
-            );
-        }
-
-        // ============================================================
-        // RENDER TAMPILAN HARIAN (TAB 1)
-        // ============================================================
-        function renderInputView() {
-            const dateStr = getSelectedDate();
-            const indoDate = formatTanggalIndonesia(dateStr);
-
-            document.getElementById('indo-date-display').textContent = indoDate;
-            document.getElementById('list-subtitle-date').textContent = indoDate;
-
-            populateStudentDropdown();
-
-            const dayData = attendanceRecords[dateStr] || {};
-            const absentList = DAFTAR_SISWA
-                .filter(s => dayData[String(s.absen)])
-                .map(s => ({
-                    absen: s.absen,
-                    nama: s.nama,
-                    status: dayData[String(s.absen)].status,
-                    note: dayData[String(s.absen)].note || ''
-                }));
-
-            const cntS = absentList.filter(x => x.status === 'Sakit').length;
-            const cntI = absentList.filter(x => x.status === 'Izin').length;
-            const cntA = absentList.filter(x => x.status === 'Alfa').length;
-            const hadirCount = DAFTAR_SISWA.length - absentList.length;
-
-            document.getElementById('pill-hadir').textContent = `Hadir: ${hadirCount}/36`;
-            document.getElementById('pill-sakit').textContent = `Sakit: ${cntS}`;
-            document.getElementById('pill-izin').textContent = `Izin: ${cntI}`;
-            document.getElementById('pill-alfa').textContent = `Alfa: ${cntA}`;
-
-            const area = document.getElementById('today-list-area');
-            if (absentList.length === 0) {
-                area.innerHTML = `
-                    <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 py-8 px-4 text-center">
-                        <p class="text-sm font-medium text-slate-600">Semua 36 siswa hadir pada tanggal ini</p>
-                        <p class="text-xs text-slate-400 mt-1">Pilih nama siswa di atas jika ada yang berhalangan masuk.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            const rowsHTML = absentList.map(item => {
-                let badgeClass = 'bg-rose-50 text-rose-700 border-rose-200';
-                if (item.status === 'Sakit') badgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
-                if (item.status === 'Izin') badgeClass = 'bg-sky-50 text-sky-700 border-sky-200';
-
-                return `
-                    <tr class="hover:bg-slate-50/80 transition-colors">
-                        <td class="py-2.5 px-3 text-center font-semibold text-slate-600">
-                            ${String(item.absen).padStart(2, '0')}
-                        </td>
-                        <td class="py-2.5 px-3">
-                            <div class="font-semibold text-slate-900">${escapeHTML(item.nama)}</div>
-                            ${item.note ? `<div class="text-xs text-slate-500 mt-0.5">${escapeHTML(item.note)}</div>` : ''}
-                        </td>
-                        <td class="py-2.5 px-3 text-center">
-                            <span class="inline-block px-2.5 py-0.5 rounded-lg border text-xs font-semibold ${badgeClass}">
-                                ${item.status}
-                            </span>
-                        </td>
-                        <td class="py-2.5 px-3 text-right">
-                            <button type="button" onclick="removeAbsent(${item.absen})"
-                                class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors">
-                                Hapus
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-
-            area.innerHTML = `
-                <div class="overflow-x-auto rounded-xl border border-slate-200">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
-                                <th class="py-2.5 px-3 text-center w-14">No</th>
-                                <th class="py-2.5 px-3">Nama Siswa</th>
-                                <th class="py-2.5 px-3 text-center w-24">Status</th>
-                                <th class="py-2.5 px-3 text-right w-20">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100 text-sm">
-                            ${rowsHTML}
-                        </tbody>
-                    </table>
-                </div>
-            `;
-        }
-
-        // ============================================================
-        // SALIN LAPORAN WHATSAPP
-        // ============================================================
-        function copyReportWhatsApp() {
-            const dateStr = getSelectedDate();
-            const indoDate = formatTanggalIndonesia(dateStr);
-            const dayData = attendanceRecords[dateStr] || {};
-
-            const absentList = DAFTAR_SISWA
-                .filter(s => dayData[String(s.absen)])
-                .map(s => ({
-                    absen: s.absen,
-                    nama: s.nama,
-                    status: dayData[String(s.absen)].status,
-                    note: dayData[String(s.absen)].note || ''
-                }));
-
-            const hadirCount = DAFTAR_SISWA.length - absentList.length;
-
-            let text = `*LAPORAN ABSENSI HARIAN*\n`;
-            text += `${NAMA_SEKOLAH} — Kelas *${NAMA_KELAS}* (Semester 2)\n`;
-            text += `Tanggal: ${indoDate}\n`;
-            text += `Hadir: *${hadirCount}/36 Siswa*\n\n`;
-
-            if (absentList.length === 0) {
-                text += `Nihil (Semua 36 siswa hadir).`;
-            } else {
-                text += `*Siswa Tidak Berangkat (${absentList.length}):*\n`;
-                absentList.forEach((item, idx) => {
-                    const noStr = String(item.absen).padStart(2, '0');
-                    const noteStr = item.note ? ` — _${item.note}_` : '';
-                    text += `${idx + 1}. [${noStr}] ${item.nama} (*${item.status}*)${noteStr}\n`;
-                });
-
-                const s = absentList.filter(x => x.status === 'Sakit').length;
-                const i = absentList.filter(x => x.status === 'Izin').length;
-                const a = absentList.filter(x => x.status === 'Alfa').length;
-                text += `\nRingkasan: Sakit (${s}), Izin (${i}), Alfa (${a})`;
-            }
-
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast('Laporan disalin! Tinggal Paste di WhatsApp.');
-            } catch (e) {
-                showToast('Gagal menyalin laporan.');
-            }
-            document.body.removeChild(textarea);
-        }
-
-        // ============================================================
-        // TAB 2: REKAP SEMESTER 2 & EXPORT EXCEL
-        // ============================================================
-        function getRecapData(monthFilter = 'ALL') {
-            const map = {};
-            DAFTAR_SISWA.forEach(s => {
-                map[s.absen] = {
-                    absen: s.absen,
-                    nama: s.nama,
-                    sakit: 0,
-                    izin: 0,
-                    alfa: 0,
-                    total: 0
-                };
-            });
-
-            let recordedDays = 0;
-
-            Object.entries(attendanceRecords).forEach(([dateStr, dayData]) => {
-                const monthCode = dateStr.split('-')[1];
-                if (monthFilter !== 'ALL') {
-                    if (monthFilter === 'OTHER') {
-                        if (['01', '02', '03', '04', '05', '06'].includes(monthCode)) return;
-                    } else if (monthCode !== monthFilter) {
-                        return;
-                    }
-                }
-
-                const entries = Object.entries(dayData);
-                if (entries.length > 0) recordedDays++;
-
-                entries.forEach(([absenKey, entry]) => {
-                    const num = Number(absenKey);
-                    if (map[num] && entry) {
-                        if (entry.status === 'Sakit') map[num].sakit++;
-                        else if (entry.status === 'Izin') map[num].izin++;
-                        else if (entry.status === 'Alfa') map[num].alfa++;
-                        map[num].total++;
-                    }
-                });
-            });
-
-            return {
-                list: Object.values(map).sort((a, b) => a.absen - b.absen),
-                recordedDays
-            };
-        }
-
-        function renderRecapTable() {
-            const monthFilter = document.getElementById('rekap-month-filter').value;
-            const search = document.getElementById('rekap-search').value.toLowerCase().trim();
-            const { list, recordedDays } = getRecapData(monthFilter);
-
-            // Hitung total keseluruhan
-            const totalS = list.reduce((acc, s) => acc + s.sakit, 0);
-            const totalI = list.reduce((acc, s) => acc + s.izin, 0);
-            const totalA = list.reduce((acc, s) => acc + s.alfa, 0);
-
-            document.getElementById('stat-days').textContent = recordedDays;
-            document.getElementById('stat-sakit').textContent = totalS;
-            document.getElementById('stat-izin').textContent = totalI;
-            document.getElementById('stat-alfa').textContent = totalA;
-
-            const filtered = list.filter(s => {
-                if (!search) return true;
-                return s.nama.toLowerCase().includes(search) ||
-                       String(s.absen).padStart(2, '0').includes(search);
-            });
-
-            const tbody = document.getElementById('rekap-tbody');
-            if (filtered.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="6" class="py-8 text-center text-sm text-slate-500">
-                            Siswa tidak ditemukan.
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map(s => `
-                <tr class="hover:bg-slate-50/80 transition-colors">
-                    <td class="py-2.5 px-3 text-center font-semibold text-slate-600">
-                        ${String(s.absen).padStart(2, '0')}
-                    </td>
-                    <td class="py-2.5 px-3 font-medium text-slate-900">
-                        ${escapeHTML(s.nama)}
-                    </td>
-                    <td class="py-2.5 px-2.5 text-center">
-                        ${s.sakit > 0
-                            ? `<span class="inline-block min-w-7 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold">${s.sakit}</span>`
-                            : `<span class="text-slate-300 text-xs">0</span>`}
-                    </td>
-                    <td class="py-2.5 px-2.5 text-center">
-                        ${s.izin > 0
-                            ? `<span class="inline-block min-w-7 px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 text-xs font-semibold">${s.izin}</span>`
-                            : `<span class="text-slate-300 text-xs">0</span>`}
-                    </td>
-                    <td class="py-2.5 px-2.5 text-center">
-                        ${s.alfa > 0
-                            ? `<span class="inline-block min-w-7 px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold">${s.alfa}</span>`
-                            : `<span class="text-slate-300 text-xs">0</span>`}
-                    </td>
-                    <td class="py-2.5 px-3 text-center font-semibold ${s.total > 0 ? 'text-slate-900' : 'text-slate-400'}">
-                        ${s.total}
-                    </td>
-                </tr>
-            `).join('');
-        }
-
-        function downloadExcelCSV() {
-            const monthFilter = document.getElementById('rekap-month-filter').value;
-            const { list } = getRecapData(monthFilter);
-
-            const titleRow = [`"REKAP ABSENSI SEMESTER 2 - ${NAMA_SEKOLAH} (${NAMA_KELAS})"`];
-            const headers = ['No Absen', 'Nama Siswa', 'Sakit', 'Izin', 'Alfa', 'Total Tidak Hadir'];
-            const rows = list.map(s => [
-                s.absen,
-                `"${s.nama.replace(/"/g, '""')}"`,
-                s.sakit,
-                s.izin,
-                s.alfa,
-                s.total
-            ]);
-
-            const csv = [titleRow.join(','), headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Rekap_Absensi_XI_TSM_5_SMK_Al_Huda_${getTodayLocalISO()}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-
-            showToast('File Excel (.CSV) berhasil diunduh.');
-        }
-
-        // ============================================================
-        // BACKUP, RESTORE & RESET
-        // ============================================================
-        function saveBackupJSON() {
-            const payload = {
-                sekolah: NAMA_SEKOLAH,
-                kelas: NAMA_KELAS,
-                semester: 2,
-                exportedAt: new Date().toISOString(),
-                records: attendanceRecords
-            };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Backup_Absensi_XI_TSM_5_${getTodayLocalISO()}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-
-            showToast('File backup (.JSON) tersimpan.');
-        }
-
-        function restoreBackupJSON(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    const incoming = parsed.records || parsed.data || parsed;
-                    if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) {
-                        throw new Error('Format tidak valid');
-                    }
-
-                    Object.entries(incoming).forEach(([dateStr, dayMap]) => {
-                        if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr) && typeof dayMap === 'object') {
-                            if (!attendanceRecords[dateStr]) attendanceRecords[dateStr] = {};
-                            Object.entries(dayMap).forEach(([absenKey, entry]) => {
-                                if (entry && ['Sakit', 'Izin', 'Alfa'].includes(entry.status)) {
-                                    attendanceRecords[dateStr][absenKey] = {
-                                        status: entry.status,
-                                        note: entry.note || ''
-                                    };
-                                }
-                            });
-                        }
-                    });
-
-                    saveRecords();
-                    renderInputView();
-                    renderRecapTable();
-                    showToast('Data backup berhasil dipulihkan.');
-                } catch (err) {
-                    showToast('File backup tidak valid.');
-                }
-                event.target.value = '';
-            };
-            reader.readAsText(file);
-        }
-
-        function confirmResetAll() {
-            openModal(
-                'Reset Semua Data?',
-                'Seluruh catatan absensi Semester 2 di perangkat ini akan dihapus permanen. Unduh Excel terlebih dahulu jika perlu.',
-                () => {
-                    attendanceRecords = {};
-                    saveRecords();
-                    renderInputView();
-                    renderRecapTable();
-                    showToast('Semua data telah direset.');
-                }
-            );
-        }
-
-        function escapeHTML(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        // ============================================================
-        // INISIALISASI HALAMAN
-        // ============================================================
-        window.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('input-date').value = getTodayLocalISO();
-            loadRecords();
-            renderInputView();
-        });
-    </script>
-</body>
-</html>
+    <div class="card">
+      <h2 class="card-title">Daftar Tidak Berangkat (<span id="selectedDateLabel"></span>)</h2>
+      <div class="summary-bar" id="dailySummary"></div>
+      <div id="dailyList"></div>
+      <button class="btn btn-wa" onclick="copyWhatsApp()">Salin Laporan untuk WhatsApp</button>
+    </div>
+  </div>
+
+  <!-- TAB REKAP -->
+  <div id="tab-rekap" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 class="card-title" style="margin:0;">Rekapitulasi Semester 2 (36 Siswa)</h2>
+        <button class="btn" onclick="exportCSV()">Download Excel (.CSV)</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">No</th>
+              <th>Nama Siswa</th>
+              <th class="num">S</th>
+              <th class="num">I</th>
+              <th class="num">A</th>
+              <th class="num">Total</th>
+            </tr>
+          </thead>
+          <tbody id="recapBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzzBD_AvtdfhHSnyTlRJi6XNah7rf8Lgq_X-qXHW8eqvqB5kvynDhm-fpqRjo04s35ANQ/exec";
+
+  const STUDENTS = [
+    "Arga Dino Pratama", "Arvan Farikh Permana", "Daniel Desta Suseno",
+    "Fakhry Ahmad Abqory", "Fathul Jinan Romadhoni", "Faza Nur Hadi",
+    "Gilang Syahwalidin", "Hafiz Hamizan", "M. Aditya Firmansyah",
+    "M. Azka Fazaka", "M. Fadli Subastiar", "M. Fahman Al Gaeza",
+    "M. Fatir Ardiansyah", "M. Priya Zulianto", "Mahesya Erzaldin Ramadhan",
+    "Moh. Wildan Muzaqi", "Muhamad Bing Kodz Kafa", "Muhamad Jupi Nur Hakim",
+    "Muhamad Verdyansyah", "Muhammad Abdil Khakim", "Muhammad Ashlah Shobirin",
+    "Muhammad Aznar Abdillah", "Muhammad Bagas Adit Kurniawan", "Muhammad Ilham",
+    "Muhammad Noval Maulana", "Muhammad Rendi Saputra", "Nestu Idi Irawan",
+    "Radit Asko Pratama", "Raka Ibnu Safiq Novandi", "Rendi Kuniawan",
+    "Rizqi Mubarok", "Safikri Faizal Robbani", "Surya Hilal Maulid",
+    "Tito Susetyo Ika Ramadani", "Wahyu Hidayatuloh", "Yusuf Prayoga"
+  ];
+
+  let records = [];
+
+  function setStatus(text, type) {
+    const el = document.getElementById("syncStatus");
+    el.textContent = text;
+    el.className = "sync-badge " + (type || "");
+  }
+
+  function getTodayStr() {
+    const d = new Date();
+    const offset = d.getTimezoneOffset() * 60000;
+    return new Date(d - offset).toISOString().split("T")[0];
+  }
+
+  function setToday() {
+    document.getElementById("datePicker").value = getTodayStr();
+    renderDaily();
+  }
+
+  function changeDate(days) {
+    const picker = document.getElementById("datePicker");
+    const d = new Date(picker.value || getTodayStr());
+    d.setDate(d.getDate() + days);
+    picker.value = d.toISOString().split("T")[0];
+    renderDaily();
+  }
+
+  async function loadFromSheet() {
+    setStatus("Menyinkronkan...", "loading");
+    try {
+      const res = await fetch(SCRIPT_URL);
+      const json = await res.json();
+      if (json.status === "ok") {
+        records = json.data;
+        setStatus("Tersinkron (Google Sheets)", "");
+        renderDaily();
+        renderRecap();
+      }
+    } catch (err) {
+      setStatus("Gagal terhubung ke Sheets", "error");
+    }
+  }
+
+  async function addRecord() {
+    const date = document.getElementById("datePicker").value;
+    const no = document.getElementById("studentSelect").value;
+    const status = document.getElementById("statusSelect").value;
+    const note = document.getElementById("noteInput").value.trim();
+
+    if (!no) return alert("Pilih nama siswa terlebih dahulu.");
+    if (records.some(r => r.date === date && r.no === no)) {
+      return alert("Siswa tersebut sudah tercatat pada tanggal ini.");
+    }
+
+    const name = STUDENTS[parseInt(no, 10) - 1];
+    const newRec = { id: Date.now().toString(), date, no, name, status, note };
+
+    const btn = document.getElementById("saveBtn");
+    btn.disabled = true;
+    btn.textContent = "Menyimpan ke Google Sheets...";
+    setStatus("Menyimpan...", "loading");
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "add", record: newRec })
+      });
+      records.push(newRec);
+      document.getElementById("noteInput").value = "";
+      setStatus("Tersinkron (Google Sheets)", "");
+      renderDaily();
+      renderRecap();
+    } catch (err) {
+      alert("Gagal menyimpan. Periksa koneksi internet Anda.");
+      setStatus("Gagal menyimpan", "error");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "+ Simpan ke Daftar Tidak Berangkat";
+    }
+  }
+
+  async function deleteRecord(id) {
+    if (!confirm("Hapus siswa ini dari daftar tidak berangkat (ubah menjadi hadir)?")) return;
+    setStatus("Menghapus...", "loading");
+    try {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "delete", id })
+      });
+      records = records.filter(r => r.id !== id);
+      setStatus("Tersinkron (Google Sheets)", "");
+      renderDaily();
+      renderRecap();
+    } catch (err) {
+      alert("Gagal menghapus data.");
+      setStatus("Gagal sinkron", "error");
+    }
+  }
+
+  function renderDaily() {
+    const date = document.getElementById("datePicker").value;
+    document.getElementById("selectedDateLabel").textContent = date;
+
+    const dayRecords = records
+      .filter(r => r.date === date)
+      .sort((a, b) => a.no.localeCompare(b.no));
+
+    const select = document.getElementById("studentSelect");
+    select.innerHTML = `<option value="">-- Pilih Siswa (${STUDENTS.length} anak) --</option>`;
+    STUDENTS.forEach((name, idx) => {
+      const no = String(idx + 1).padStart(2, "0");
+      const exist = dayRecords.find(r => r.no === no);
+      const opt = document.createElement("option");
+      opt.value = no;
+      opt.textContent = exist ? `${no}. ${name} [Sudah dicatat: ${exist.status}]` : `${no}. ${name}`;
+      opt.disabled = !!exist;
+      select.appendChild(opt);
+    });
+
+    const sCount = dayRecords.filter(r => r.status === "Sakit").length;
+    const iCount = dayRecords.filter(r => r.status === "Izin").length;
+    const aCount = dayRecords.filter(r => r.status === "Alfa").length;
+    const hadir = STUDENTS.length - dayRecords.length
